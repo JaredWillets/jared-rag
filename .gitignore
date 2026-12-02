@@ -1,3 +1,8 @@
+embeddings.faiss
+metadata.db
+files/
+
 .venv/
 *.swp
 __pycache__/
+.test/

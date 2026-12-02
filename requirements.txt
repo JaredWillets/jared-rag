@@ -1,3 +1,7 @@
 mcp[cli]
 fastapi
 faiss-cpu
+fastembed
+pypdf
+docx
+tokenizer
