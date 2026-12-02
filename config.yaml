@@ -1,0 +1,7 @@
+root_dir: ./
+embedding_store: embeddings.faiss ## From root
+filestore_dir: files/ ## From root
+metadata_store: metadata.db ## From root
+
+hash_function: sha256
+organization: "2:"
