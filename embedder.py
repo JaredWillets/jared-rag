@@ -28,6 +28,8 @@ class Embedder:
         self.hash_function = hash_function
         self.file_organization = file_organization
 
+        os.makedirs(self.filestore_dir, exist_ok=True)
+
         self._setup_tokenizer()
         self._setup_model()
         self._setup_index()
@@ -53,7 +55,8 @@ class Embedder:
             self.index = faiss.read_index(str(self.embedding_store))
 
     def _setup_database(self):
-        self.conn = sqlite3.connect(self.metadata_store)
+
+        self.conn = sqlite3.connect(self.metadata_store, check_same_thread=False)
 
         sql = """\
             CREATE TABLE IF NOT EXISTS metadata (
@@ -97,21 +100,24 @@ class Embedder:
         faiss.normalize_L2(vector)
         return vector
 
-    def add(filename: str, file: File, description = ""):
-        sql = """\
-            INSERT INTO TABLE metadata (file_id, filename, description)
-            VALUES (?, ?, ?)
-        """
-
+    def add(self, filename: str, file: File, description = ""):
+        
         file_id = self._hash_file(file)
-
-        res = self._database_command(sql, (file_id, filename, description))
-
+        
         file_path = self.filestore_dir / file_id
+        
+        file.seek(0)
 
-        shutil.copyfileobj(file, file_path)
+        with open(file_path, "wb") as f:
+            shutil.copyfileobj(file, f)
 
-        text_content = extract_text(file_path)
+        text_content = extract_text(file_path, os.path.splitext(filename)[1][1:])
+        
+        sql = """\
+            INSERT INTO metadata (file_id, filename, description, text_content)
+            VALUES (?, ?, ?, ?)
+        """
+        res = self._database_command(sql, (file_id, filename, description, text_content))
 
         c = 0
 
@@ -119,7 +125,7 @@ class Embedder:
 
             sql = """\
 
-                INSERT INTO TABLE chunks (chunk_index, file_id, start, end) 
+                INSERT INTO chunks (chunk_index, file_id, start, end) 
                 VALUES (?, ?, ?, ?)
             """
 
@@ -131,6 +137,8 @@ class Embedder:
             self.index.add_with_ids(vector, np.array([embedding_id], dtype=np.int64))
 
             c = c + 1
+
+        faiss.write_index(self.index, str(self.embedding_store))
 
     def delete(self, file_id: str):
         pass ## TODO
@@ -157,15 +165,29 @@ class Embedder:
 
         file_id, start, end = self._database_command(sql, (embedding_id,)).fetchone()
 
+        print(file_id, start, end)
+
         sql = """\
             SELECT text_content FROM metadata WHERE file_id=?
         """
-        text_content = self._database_command(sql, (file_id,)).fetchone()
+        text_content = self._database_command(sql, (file_id,)).fetchone()[0]
+
+        print(text_content)
 
         return text_content[start:end]
 
 
-    def get_chunk_metadata(self, embedding_id):
-        pass
+    def get_chunk_metadata(self, embedding_id: int):
 
+        sql = """\
+            SELECT md.filename
+            FROM chunks
+            LEFT JOIN metadata AS md ON chunks.file_id=md.file_id
+            WHERE chunks.embedding_id=?
+        """
+        res = self._database_command(sql, (embedding_id,)).fetchone()
+
+        return {
+            "filename":res[0]
+        }
 
