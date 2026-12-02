@@ -4,12 +4,15 @@ A nice, simple, Python-based retrieval-augmented generation system meant for fas
 
 ## Setup
 
-**DO NOT SET THIS UP! IT WAS JUST STARTED!**
-
 ```sh
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+uvicorn server:app --host 127.0.0.1 --port 8000
 ```
-```
-```
+
+## Commands
+
+`search`
+
+`get_chunk_content`
