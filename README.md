@@ -13,6 +13,13 @@ uvicorn server:app --host 127.0.0.1 --port 8000
 
 ## Commands
 
-`search`
+### `search`
 
-`get_chunk_content`
+Parameter | Description
+--- | ---
+`query` | A short description of the content being searched for
+`limit` | The upper limit of the number of matches to be sent
+
+
+
+### `get_chunk_content`
