@@ -2,6 +2,8 @@
 
 A nice, simple, Python-based retrieval-augmented generation system meant for fast and simple document searching and support for remotely stored embeddings.
 
+**This is still in development, do not put this into any environment yet. Improved documentation coming very soon.**
+
 ## Setup
 
 ```sh
@@ -20,6 +22,12 @@ Parameter | Description
 `query` | A short description of the content being searched for
 `limit` | The upper limit of the number of matches to be sent
 
-
-
 ### `get_chunk_content`
+
+## API
+
+### `search`
+
+### `upload`
+
+
